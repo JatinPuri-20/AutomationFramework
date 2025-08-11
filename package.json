@@ -6,15 +6,12 @@
     "comment_test_dev_ci": "Run all tests in CI (headless).",
     "test:dev:ci": "ENV=dev playwright test",
     "test:staging:ci": "ENV=staging playwright test tests/instaMortgage/",
-    
     "comment_test_dev_ui": "Run tests in Playwright UI.",
     "test:dev:ui": "ENV=dev playwright test --ui",
     "test:staging:ui": "ENV=staging playwright test tests/instaMortgage/ --ui",
-
     "comment_test_dev_headed": "Run tests in headed mode.",
     "test:dev:headed": "ENV=dev playwright test --headed",
     "test:staging:headed": "ENV=staging playwright test tests/instaMortgage/ --headed",
-
     "test:debug": "playwright test --debug",
     "test:trace": "playwright test --trace on",
     "test:report": "playwright show-report",

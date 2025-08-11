@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { PageManager } from '../../pages/PageManager.js';
+import { test, expect } from "@playwright/test";
+import { PageManager } from "../../pages/PageManager.js";
 
-test('broker login and logout flow', async ({ page }) => {
+test("broker login and logout flow", async ({ page }) => {
   const pm = new PageManager(page);
   const login = pm.getLoginPage();
 
@@ -9,5 +9,7 @@ test('broker login and logout flow', async ({ page }) => {
   await login.login(process.env.B2B_EMAIL, process.env.B2B_PASSWORD);
   await login.logout();
 
-  await expect(page.getByRole('heading', { name: 'Welcome back!' })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back!" }),
+  ).toBeVisible();
 });

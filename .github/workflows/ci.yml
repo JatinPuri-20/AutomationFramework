@@ -7,18 +7,18 @@ on:
     branches: [dev, staging, main]
 
 jobs:
-  dev-test-main:
-    name: DEV Main Tests
+  test-dev:
+    name: Dev Tests
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'main')
+    if: |
+      github.ref == 'refs/heads/dev' ||
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.base_ref == 'main')
     container:
       image: mcr.microsoft.com/playwright:v1.54.2-noble
-    strategy:
-      matrix:
-        env_name: [dev]
-    environment: ${{ matrix.env_name }}
+    environment: dev
     env:
-      ENV: ${{ matrix.env_name }}
+      ENV: dev
       B2C_BASE_URL: ${{ vars.B2C_BASE_URL }}
       B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
       B2B_EMAIL: ${{ vars.B2B_EMAIL }}
@@ -26,11 +26,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci
-      - name: Run tests
-        run: npm run test:dev:ci
+      - run: npm run test:dev:ci
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ matrix.env_name }}
+          name: playwright-report-dev
+          path: playwright-report/
+          retention-days: 30
+
+  test-staging:
+    name: Staging Tests
+    runs-on: ubuntu-latest
+    if: |
+      github.ref == 'refs/heads/staging' ||
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.base_ref == 'main')
+    container:
+      image: mcr.microsoft.com/playwright:v1.54.2-noble
+    environment: staging
+    env:
+      ENV: staging
+      B2C_BASE_URL: ${{ vars.B2C_BASE_URL }}
+      B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
+      B2B_EMAIL: ${{ vars.B2B_EMAIL }}
+      B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run test:staging:ci
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-staging
           path: playwright-report/
           retention-days: 30
