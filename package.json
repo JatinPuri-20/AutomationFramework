@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test:dev": "ENV=dev playwright test",
+    "test:dev": "ENV=dev playwright test --trace on",
     "test:staging": "ENV=staging playwright test",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
