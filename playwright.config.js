@@ -7,7 +7,7 @@ const envFile = process.env.ENV === "staging" ? ".env.staging" : ".env.dev";
 dotenv.config({ path: path.resolve(__dirname, envFile), quiet: true });
 
 export default defineConfig({
-  timeout: 60_000,
+  timeout: 40_000,
   testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
