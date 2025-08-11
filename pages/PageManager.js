@@ -1,4 +1,4 @@
-import { SignupPage } from "./signupPage.js";
+import { SignupPage } from "./SignupPage.js";
 
 export class PageManager {
   constructor(page) {
