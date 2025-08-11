@@ -2,13 +2,13 @@ import { test, expect } from "@playwright/test";
 import { PageManager } from "../../pages/PageManager.js";
 import { faker } from "@faker-js/faker";
 
-test("new client signup flow", async ({ page }) => {
-  const pageManager = new PageManager(page);
+test("signup new client flow", async ({ page }) => {
+  const pm = new PageManager(page);
   await page.goto(process.env.B2C_BASE_URL);
   await page.waitForLoadState("networkidle");
   await page.getByRole("link", { name: "Sign up now" }).click();
 
-  const signupPage = pageManager.getSignupPage();
+  const signupPage = pm.getSignupPage();
   await signupPage.signup({
     givenName: faker.person.firstName(),
     surname: faker.person.lastName(),

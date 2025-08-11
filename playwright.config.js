@@ -16,7 +16,7 @@ export default defineConfig({
   reporter: "html",
   use: {
     baseURL: process.env.BASE_URL,
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
     video: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -42,10 +42,10 @@ export default defineConfig({
     //   name: 'Mobile Chrome',
     //   use: { ...devices['Pixel 5'] },
     // },
-    {
-      name: "Mobile Safari",
-      use: { ...devices["iPhone 16"] },
-    },
+    // {
+    //   name: "Mobile Safari",
+    //   use: { ...devices["iPhone 16"] },
+    // },
 
     // {
     //   name: 'Microsoft Edge',

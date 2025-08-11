@@ -26,20 +26,22 @@ BASE_URL=https://your-env-url
 ### Run tests
 
 ```bash
-# Default (dev env)
-npm test
-
-# Run against staging
-ENV=staging npm test
-
 # UI mode
-npm run test:ui
+npm run test:dev:ui          # dev
+npm run test:staging:ui      # staging (instaMortgage tests)
 
-# Headed / Debug
-npm run test:headed
+# Headed mode
+npm run test:dev:headed      # dev
+npm run test:staging:headed  # staging (instaMortgage tests)
+
+# Debug (dev by default)
 npm run test:debug
 
-# Always-on trace run and view report
+# CI
+npm run test:dev:ci
+npm run test:staging:ci
+
+# Traces and report
 npm run test:trace
 npm run test:report
 ```
