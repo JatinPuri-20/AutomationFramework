@@ -1,0 +1,25 @@
+{
+  "name": "temp-pw-mortgage-ui-automation",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:trace": "playwright test --trace on",
+    "test:report": "playwright show-report",
+    "lint": "prettier --check .",
+    "lint:fix": "prettier --write ."
+  },
+  "author": "kalpesh chilka",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@faker-js/faker": "^8.4.1",
+    "@playwright/test": "^1.54.2",
+    "@types/node": "^24.2.1",
+    "dotenv": "^17.2.1",
+    "prettier": "^3.6.2"
+  }
+}
