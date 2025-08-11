@@ -10,6 +10,6 @@ test("broker login and logout flow", async ({ page }) => {
   await login.logout();
 
   await expect(
-    page.getByRole("heading", { name: "Welcome back!" }),
+    page.getByRole("heading", { name: "1Welcome back!" }),
   ).toBeVisible();
 });
