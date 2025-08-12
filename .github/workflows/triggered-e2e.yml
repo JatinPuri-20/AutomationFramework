@@ -40,7 +40,6 @@ jobs:
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
-          token: ${{ secrets.AUTOMATION_REPO_PAT }}
           number: ${{ github.event.client_payload.pr_number }}
           header: e2e-results
           message: |
@@ -49,3 +48,4 @@ jobs:
             - ❌ Failed: `${{ steps.parse.outputs.failed }}`
             - 📊 Total: `${{ steps.parse.outputs.total }}`
             - **Status:** ${{ steps.e2e.outputs.status == '0' && '✅ All tests passed' || '❌ Some tests failed' }}
+          GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
