@@ -27,8 +27,6 @@ jobs:
       - name: Install jq
         run: apt-get update && apt-get install -y jq
 
-      - name: Debug JSON report
-        run: cat playwright-report/results.json
       - name: Parse test results
         id: parse
         run: |
@@ -42,6 +40,7 @@ jobs:
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
+          token: ${{ secrets.AUTOMATION_REPO_PAT }}
           number: ${{ github.event.client_payload.pr_number }}
           header: e2e-results
           message: |
