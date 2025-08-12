@@ -16,6 +16,17 @@ jobs:
     name: Run E2E Tests for ${{ github.event.client_payload.fe_ref }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Report Run ID back to FE PR
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          repo: ${{ github.event.client_payload.fe_repo }}
+          number: ${{ github.event.client_payload.pr_number }}
+          header: automation-run-id
+          message: |
+            Automation Run ID: `${{ github.run_id }}`
+          GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
+
       - run: npm ci
       - name: Run E2E tests and save JSON report
         id: e2e
@@ -25,6 +36,7 @@ jobs:
           ENV=${{ github.event.client_payload.env }} npx playwright test --reporter=json > playwright-report/results.json
           STATUS=$?
           echo "status=$STATUS" >> $GITHUB_OUTPUT
+
       - name: Install jq
         run: apt-get update && apt-get install -y jq
 
@@ -38,7 +50,7 @@ jobs:
           echo "failed=$failed" >> $GITHUB_OUTPUT
           echo "total=$total" >> $GITHUB_OUTPUT
 
-      - name: Comment on FE PR
+      - name: Comment on FE PR with results
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
