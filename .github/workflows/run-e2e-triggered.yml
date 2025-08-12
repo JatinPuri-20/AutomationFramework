@@ -1,8 +1,28 @@
-name: Triggered E2E Tests
+name: Run E2E Tests (Triggered)
 
 on:
-  repository_dispatch:
-    types: [run-e2e-tests]
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+        description: 'Environment to test (dev, staging)'
+      branch:
+        required: true
+        type: string
+        description: 'Branch being tested'
+      pr_number:
+        required: true
+        type: string
+        description: 'Pull request number'
+      fe_repo:
+        required: true
+        type: string
+        description: 'Frontend repository name'
+      fe_sha:
+        required: true
+        type: string
+        description: 'Frontend commit SHA'
 
 permissions:
   contents: read
@@ -10,105 +30,86 @@ permissions:
 
 jobs:
   run-e2e:
+    name: E2E Tests for ${{ inputs.environment }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.54.2-noble
-    name: Run E2E Tests for ${{ github.event.client_payload.fe_ref }}
+    environment: ${{ inputs.environment }}
+    env:
+      ENV: ${{ inputs.environment }}
+      B2C_BASE_URL: ${{ vars.B2C_BASE_URL }}
+      B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
+      B2B_EMAIL: ${{ vars.B2B_EMAIL }}
+      B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Report Run ID back to FE PR
+      
+      - name: Report test start to FE PR
         uses: marocchino/sticky-pull-request-comment@v2
         with:
-          repo: ${{ github.event.client_payload.fe_repo }}
-          number: ${{ github.event.client_payload.pr_number }}
-          header: automation-run-id
+          repo: ${{ inputs.fe_repo }}
+          number: ${{ inputs.pr_number }}
+          header: e2e-test-start
           message: |
-            Automation Run ID: `${{ github.run_id }}`
+            ## 🧪 E2E Tests Started
             
-            **Environment:** ${{ github.event.client_payload.env }}
-            **Branch:** ${{ github.event.client_payload.fe_ref }}
-            **Commit:** ${{ github.event.client_payload.fe_sha }}
+            **Environment:** ${{ inputs.environment }}
+            **Branch:** ${{ inputs.branch }}
+            **Commit:** ${{ inputs.fe_sha }}
             
-            �� Starting E2E tests...
+            �� Starting E2E tests against ${{ inputs.environment }} environment...
+            
+            **Automation Run:** [View Run #${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
           GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
-
+      
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
           cache: 'npm'
-
+      
       - run: npm ci
-
+      
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
-
-      - name: Run E2E tests and save JSON report
+      
+      - name: Run E2E tests
         id: e2e
         run: |
-          mkdir -p playwright-report
-          set +e
-          ENV=${{ github.event.client_payload.env }} npx playwright test --reporter=json,html
-          STATUS=$?
-          echo "status=$STATUS" >> $GITHUB_OUTPUT
-
-      - name: Install jq
-        run: apt-get update && apt-get install -y jq
-
-      - name: Parse test results
-        id: parse
-        if: always()
-        run: |
-          if [ -f "playwright-report/results.json" ]; then
-            passed=$(jq '[.suites[].specs[].tests[] | select(any(.results[]; .status == "passed"))] | length' playwright-report/results.json)
-            failed=$(jq '[.suites[].specs[].tests[] | select(any(.results[]; .status == "failed"))] | length' playwright-report/results.json)
-            total=$(jq '[.suites[].specs[].tests[]] | length' playwright-report/results.json)
-            echo "passed=$passed" >> $GITHUB_OUTPUT
-            echo "failed=$failed" >> $GITHUB_OUTPUT
-            echo "total=$total" >> $GITHUB_OUTPUT
-          else
-            echo "passed=0" >> $GITHUB_OUTPUT
-            echo "failed=0" >> $GITHUB_OUTPUT
-            echo "total=0" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-${{ github.run_id }}
-          path: |
-            playwright-report/
-            test-results/
-
-      - name: Comment on FE PR with results
+          ENV=${{ inputs.environment }} npx playwright test
+          echo "status=$?" >> $GITHUB_OUTPUT
+      
+      - name: Comment test results on FE PR
         if: always()
         uses: marocchino/sticky-pull-request-comment@v2
         with:
-          repo: ${{ github.event.client_payload.fe_repo }}
-          number: ${{ github.event.client_payload.pr_number }}
-          header: e2e-results
+          repo: ${{ inputs.fe_repo }}
+          number: ${{ inputs.pr_number }}
+          header: e2e-test-results
           message: |
-            ## 🧪 E2E Test Results for `${{ github.event.client_payload.env }}`
+            ## 🧪 E2E Test Results for `${{ inputs.environment }}`
             
             **Status:** ${{ steps.e2e.outputs.status == '0' && '✅ PASSED' || '❌ FAILED' }}
-            **Environment:** ${{ github.event.client_payload.env }}
-            **Branch:** ${{ github.event.client_payload.fe_ref }}
+            **Environment:** ${{ inputs.environment }}
+            **Branch:** ${{ inputs.branch }}
             
-            �� **Test Summary:**
-            - ✅ Passed: `${{ steps.parse.outputs.passed }}`
-            - ❌ Failed: `${{ steps.parse.outputs.failed }}`
-            - 📊 Total: `${{ steps.parse.outputs.total }}`
+            **Automation Run:** [View Run #${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
             
-            �� **Run Details:** [View Run #${{ github.run_id }}](https://github.com/Prypco/temp-pw-mortgage-ui-automation/actions/runs/${{ github.run_id }})
-            
-            📁 **Artifacts:** Test reports and screenshots available in the automation run
+            📁 **Artifacts:** Test reports available in the automation run
             
             ---
             *This comment was automatically generated by the E2E automation pipeline*
           GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
-
+      
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ inputs.environment }}-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
+      
       - name: Fail if tests failed
         if: steps.e2e.outputs.status != '0'
         run: |
