@@ -26,6 +26,9 @@ jobs:
           echo "status=$STATUS" >> $GITHUB_OUTPUT
       - name: Install jq
         run: apt-get update && apt-get install -y jq
+
+      - name: Debug JSON report
+        run: cat playwright-report/results.json
       - name: Parse test results
         id: parse
         run: |
