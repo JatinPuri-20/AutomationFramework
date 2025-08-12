@@ -24,6 +24,8 @@ jobs:
           npm run test:${{ github.event.client_payload.env }}:ci -- --reporter=json > playwright-report/results.json
           STATUS=$?
           echo "status=$STATUS" >> $GITHUB_OUTPUT
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
       - name: Parse test results
         id: parse
         run: |
