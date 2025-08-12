@@ -1,0 +1,47 @@
+name: Triggered E2E Tests
+
+on:
+  repository_dispatch:
+    types: [run-e2e-tests]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  run-e2e:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.54.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - name: Run E2E tests and save JSON report
+        id: e2e
+        run: |
+          mkdir -p playwright-report
+          set +e
+          npm run test:${{ github.event.client_payload.env }}:ci -- --reporter=json > playwright-report/results.json
+          STATUS=$?
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+      - name: Parse test results
+        id: parse
+        run: |
+          passed=$(jq '[.suites[].specs[].tests[] | select(.status=="passed")] | length' playwright-report/results.json)
+          failed=$(jq '[.suites[].specs[].tests[] | select(.status=="failed")] | length' playwright-report/results.json)
+          total=$((passed + failed))
+          echo "passed=$passed" >> $GITHUB_OUTPUT
+          echo "failed=$failed" >> $GITHUB_OUTPUT
+          echo "total=$total" >> $GITHUB_OUTPUT
+      - name: Comment on FE PR
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          repo: ${{ github.event.client_payload.fe_repo }}
+          number: ${{ github.event.client_payload.pr_number }}
+          header: e2e-results
+          message: |
+            **E2E Test Results** for `${{ github.event.client_payload.env }}`
+            - ✅ Passed: `${{ steps.parse.outputs.passed }}`
+            - ❌ Failed: `${{ steps.parse.outputs.failed }}`
+            - 📊 Total: `${{ steps.parse.outputs.total }}`
+            - **Status:** ${{ steps.e2e.outputs.status == '0' && '✅ All tests passed' || '❌ Some tests failed' }}
