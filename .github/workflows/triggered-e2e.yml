@@ -17,8 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Post the automation run ID to FE repo PR as a sticky comment
-      - name: Report Automation Run ID to FE PR
+      - name: Report Run ID back to FE PR
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
@@ -52,8 +51,7 @@ jobs:
           echo "failed=$failed" >> $GITHUB_OUTPUT
           echo "total=$total" >> $GITHUB_OUTPUT
 
-      # Post the test results back as another sticky comment
-      - name: Comment on FE PR with E2E test results
+      - name: Comment on FE PR with results
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
