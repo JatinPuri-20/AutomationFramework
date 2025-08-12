@@ -17,7 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Report Run ID back to FE PR
+      # Post the automation run ID to FE repo PR as a sticky comment
+      - name: Report Automation Run ID to FE PR
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
@@ -28,6 +29,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
 
       - run: npm ci
+
       - name: Run E2E tests and save JSON report
         id: e2e
         run: |
@@ -38,7 +40,7 @@ jobs:
           echo "status=$STATUS" >> $GITHUB_OUTPUT
 
       - name: Install jq
-        run: apt-get update && apt-get install -y jq
+        run: sudo apt-get update && sudo apt-get install -y jq
 
       - name: Parse test results
         id: parse
@@ -50,7 +52,8 @@ jobs:
           echo "failed=$failed" >> $GITHUB_OUTPUT
           echo "total=$total" >> $GITHUB_OUTPUT
 
-      - name: Comment on FE PR with results
+      # Post the test results back as another sticky comment
+      - name: Comment on FE PR with E2E test results
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
