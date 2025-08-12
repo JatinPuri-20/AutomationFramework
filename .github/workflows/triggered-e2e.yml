@@ -30,9 +30,9 @@ jobs:
       - name: Parse test results
         id: parse
         run: |
-          passed=$(jq '[.suites[].specs[].tests[].results[] | select(.status=="passed")] | length' playwright-report/results.json)
-          failed=$(jq '[.suites[].specs[].tests[].results[] | select(.status=="failed")] | length' playwright-report/results.json)
-          total=$((passed + failed))
+          passed=$(jq '[.suites[].specs[].tests[] | select(any(.results[]; .status == "passed"))] | length' playwright-report/results.json)
+          failed=$(jq '[.suites[].specs[].tests[] | select(any(.results[]; .status == "failed"))] | length' playwright-report/results.json)
+          total=$(jq '[.suites[].specs[].tests[]] | length' playwright-report/results.json)
           echo "passed=$passed" >> $GITHUB_OUTPUT
           echo "failed=$failed" >> $GITHUB_OUTPUT
           echo "total=$total" >> $GITHUB_OUTPUT
