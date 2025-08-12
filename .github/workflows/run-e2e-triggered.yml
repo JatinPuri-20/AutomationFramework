@@ -47,7 +47,7 @@ jobs:
       - name: Report test start to FE PR
         uses: marocchino/sticky-pull-request-comment@v2
         with:
-          repo: ${{ inputs.fe_repo }}
+          repo: ${{ github.event.repository.name }}
           number: ${{ inputs.pr_number }}
           header: e2e-test-start
           message: |
