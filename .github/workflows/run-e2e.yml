@@ -20,7 +20,6 @@ jobs:
       B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
       B2B_EMAIL: ${{ vars.B2B_EMAIL }}
       B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
-
     steps:
       - name: Checkout automation repo
         uses: actions/checkout@v4
@@ -48,16 +47,8 @@ jobs:
             **Triggered By FE Run:** [FE Workflow Run #${{ github.event.client_payload.trigger_id }}](https://github.com/${{ github.event.client_payload.fe_repo }}/actions/runs/${{ github.event.client_payload.trigger_id }})
           GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "18"
-          cache: npm
-
-      - run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+      - name: Install dependencies
+        run: npm ci
 
       - name: Run E2E tests
         id: e2e
