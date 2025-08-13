@@ -46,7 +46,12 @@ jobs:
       B2B_EMAIL: ${{ vars.B2B_EMAIL }}
       B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+        with:
+          repository: Prypco/temp-pw-mortgage-ui-automation
+          ref: main
+          token: ${{ secrets.automation_repo_pat }}
 
       - name: Report test start to FE PR
         uses: marocchino/sticky-pull-request-comment@v2
