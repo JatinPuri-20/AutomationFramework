@@ -9,7 +9,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  run-e2e:
+  run-automation-tests:
     runs-on: ubuntu-latest
     environment: ${{ github.event.client_payload.environment }}
     container:
@@ -63,7 +63,7 @@ jobs:
         id: e2e
         run: |
           set +e
-          npx playwright test
+          npm run test:${{ github.event.client_payload.environment }}:ci
           echo "status=$?" >> $GITHUB_OUTPUT
           set -e
 
