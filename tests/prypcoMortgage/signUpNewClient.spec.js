@@ -17,5 +17,5 @@ test("signup new client flow", async ({ page }) => {
     newPassword: "Test@1234",
     confirmNewPassword: "Test@1234",
   });
-  expect(page.url()).toContain("/customer/screening");
+  await expect(page).toHaveURL(/\/customer\/screening/);
 });
