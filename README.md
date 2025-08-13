@@ -1,4 +1,5 @@
 ## Playwright UI Automation
+![alt text](./playwright-logo.png)
 
 End-to-end tests built with Playwright and a simple Page Object Model (POM).
 
@@ -14,25 +15,22 @@ npm i
 
 ### Environment configuration
 
+- Refer .env.example file
+- Create .env file for each environment
 - The test config loads dotenv based on `ENV`:
-  - `ENV=staging` → `.env.staging`
-  - default → `.env.dev`
-- Set at least:
-
-```
-BASE_URL=https://your-env-url
-```
+  - For Staging → `.env.staging`
+  - For Dev → `.env.dev`
 
 ### Run tests
 
 ```bash
 # UI mode
-npm run test:dev:ui          # dev
-npm run test:staging:ui      # staging (instaMortgage tests)
+npm run test:dev:ui          
+npm run test:staging:ui      
 
 # Headed mode
-npm run test:dev:headed      # dev
-npm run test:staging:headed  # staging (instaMortgage tests)
+npm run test:dev:headed      
+npm run test:staging:headed 
 
 # Debug (dev by default)
 npm run test:debug
@@ -62,5 +60,5 @@ playwright.config.js    # config, devices, env loading
 
 ### Reports, traces, videos
 
-- HTML report: generated automatically; open via `npm run test:report`.
-- Traces/videos/screenshots: captured on first retry/failure (see `playwright.config.js`).
+- HTML report: Generated automatically; open via `npm run test:report`.
+- Traces/videos/screenshots: check folders `playwright-report` and `test-results`

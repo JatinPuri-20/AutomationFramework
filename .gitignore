@@ -9,3 +9,4 @@ Thumbs.db
 /blob-report/
 /playwright/.cache/
 *.env.*
+!.env.example
