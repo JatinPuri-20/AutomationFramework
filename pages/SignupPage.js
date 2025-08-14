@@ -1,15 +1,28 @@
-const helpers = require("../utils/helpers.js");
+/** @typedef {import('@playwright/test').Page} Page */
+/** @typedef {import('@playwright/test').Locator} Locator */
+
+import helpers from "../utils/Helpers.js";
+
+const locators = {
+  givenName: "#givenName",
+  surname: "#surname",
+  emailAddress: "#email",
+  phoneNumber: "#extension_PhoneNumber",
+  newPassword: "#newPassword",
+  confirmNewPassword: "#reenterPassword",
+  createButton: 'button[id="continue"]',
+  cancelButton: 'button[id="cancel"]',
+};
 
 export class SignupPage {
+  /** @param {Page} page */
   constructor(page) {
+    /** @type {Page} */
     this.page = page;
-    this.givenName = "#givenName";
-    this.surname = "#surname";
-    this.emailAddress = "#email";
-    this.phoneNumber = "#extension_PhoneNumber";
-    this.newPassword = "#newPassword";
-    this.confirmNewPassword = "#reenterPassword";
-    this.createButton = 'button[type="submit"]';
+  }
+
+  async cancel() {
+    await this.page.locator(locators.cancelButton).click();
   }
 
   async signup({
@@ -20,17 +33,29 @@ export class SignupPage {
     newPassword,
     confirmNewPassword,
   }) {
-    await helpers.clearAndInputText(this.page, this.givenName, givenName);
-    await helpers.clearAndInputText(this.page, this.surname, surname);
-    await helpers.clearAndInputText(this.page, this.emailAddress, emailAddress);
-    await helpers.clearAndInputText(this.page, this.phoneNumber, phoneNumber);
-    await helpers.clearAndInputText(this.page, this.newPassword, newPassword);
+    await helpers.clearAndInputText(this.page, locators.givenName, givenName);
+    await helpers.clearAndInputText(this.page, locators.surname, surname);
     await helpers.clearAndInputText(
       this.page,
-      this.confirmNewPassword,
+      locators.emailAddress,
+      emailAddress,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      locators.phoneNumber,
+      phoneNumber,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      locators.newPassword,
+      newPassword,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      locators.confirmNewPassword,
       confirmNewPassword,
     );
-    await helpers.clickElement(this.page, this.createButton);
+    await this.page.locator(locators.createButton).click();
     await this.page.waitForLoadState("networkidle");
     await this.page.waitForLoadState("load");
     await this.page.waitForLoadState("domcontentloaded");

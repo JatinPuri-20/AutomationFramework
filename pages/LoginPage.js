@@ -1,5 +1,9 @@
+/** @typedef {import('@playwright/test').Page} Page */
+/** @typedef {import('@playwright/test').Locator} Locator */
 export class LoginPage {
+  /** @param {Page} page */
   constructor(page) {
+    /** @type {Page} */
     this.page = page;
     this.emailInput = this.page.getByRole("textbox", { name: "Email Address" });
     this.passwordInput = this.page.getByRole("textbox", { name: "Password" });

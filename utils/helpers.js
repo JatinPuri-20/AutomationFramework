@@ -1,103 +1,109 @@
-function CustomException(failureMessage, locator, exception) {
-  if (typeof locator !== "undefined")
-    throw new Error(
-      (
+import { expect } from "@playwright/test";
+class Helpers {
+  CustomException(failureMessage, locator, exception) {
+    if (typeof locator !== "undefined")
+      throw new Error(
         "\n[Failure Message]: " +
-        failureMessage +
-        "\n[Locator]: " +
-        locator +
-        "\n[Details]: " +
-        exception
-      ).brightRed,
-    );
-  else
-    throw new Error(
-      (
-        "\n[Failure Message]: " +
-        failureMessage +
-        "\n[Details]: " +
-        exception
-      ).brightRed,
-    );
-}
-
-async function isVisible(page, locator) {
-  await page.waitForSelector(locator);
-  const visible = await page.isVisible(locator);
-  return expect(visible).to.equal(
-    true,
-    "\n[Failure Message]: Element is not visible. \n[Locator]: " + locator,
-  );
-}
-
-async function clickElement(page, locator) {
-  try {
-    return await page.locator(locator).click();
-  } catch (exec) {
-    CustomException("Failed to click the element", locator, exec);
+          failureMessage +
+          "\n[Locator]: " +
+          locator +
+          "\n[Details]: " +
+          exception,
+      );
+    else
+      throw new Error(
+        "\n[Failure Message]: " + failureMessage + "\n[Details]: " + exception,
+      );
   }
-}
 
-async function focusOnElement(page, locator) {
-  try {
-    return await page.locator(locator).focus();
-  } catch (exec) {
-    CustomException(
-      "Failed to click the element by dispatch event",
-      locator,
-      exec,
-    );
+  async isVisible(page, locator) {
+    await page.waitForSelector(locator);
+    const visible = await page.isVisible(locator);
+    return expect(visible).toBe(true);
   }
-}
 
-async function getText(page, locator) {
-  let visible = await isVisible(page, locator);
-  return await page.innerText(locator);
-}
+  async focusOnElement(page, locator) {
+    try {
+      return await page.locator(locator).focus();
+    } catch (exec) {
+      this.CustomException("Failed to focus on the element", locator, exec);
+    }
+  }
 
-async function clearAndInputText(page, locator, inputText) {
-  try {
+  async getText(page, locator) {
+    let visible = await this.isVisible(page, locator);
+    return await page.innerText(locator);
+  }
+
+  async clearAndInputText(page, locator, inputText) {
+    try {
+      let element = await page.locator(locator);
+      await element.fill("");
+      return await element.fill(inputText);
+    } catch (exec) {
+      this.CustomException("Failed to clear and input text.", locator, exec);
+    }
+  }
+
+  async inputText(page, locator, inputText) {
+    try {
+      await page.locator(locator).fill(inputText);
+    } catch (exec) {
+      this.CustomException("Failed to input text, " + inputText, locator, exec);
+    }
+  }
+
+  async inputValueByType(page, locator, text, delay) {
+    try {
+      if (typeof delay === "undefined") {
+        await page.type(locator, text);
+      } else {
+        await page.type(locator, text, { delay: delay });
+      }
+    } catch (exec) {
+      this.CustomException("Failed to inputValue, " + text, locator, exec);
+    }
+  }
+
+  async inputValueByClearAndType(page, locator, text, delay) {
     let element = await page.locator(locator);
     await element.fill("");
-    return await element.fill(inputText);
-  } catch (exec) {
-    CustomException("Failed to clear and input text.", locator, exec);
+    this.inputValueByType(page, locator, text, delay);
+  }
+
+  /**
+   * Start listening for an API call
+   * @param {import('@playwright/test').Page} page
+   * @param {string|RegExp} urlPattern - Substring or RegExp for URL
+   * @param {string} method - HTTP method (GET, POST, etc.)
+   * @returns {Promise<import('@playwright/test').APIResponse>} Promise that resolves with the response
+   */
+  listenAPI(page, urlPattern, method) {
+    return page.waitForResponse((res) => {
+      const urlMatches =
+        urlPattern instanceof RegExp
+          ? urlPattern.test(res.url())
+          : res.url().includes(urlPattern);
+      const methodMatches = res.request().method() === method.toUpperCase();
+      return urlMatches && methodMatches;
+    });
+  }
+
+  /**
+   * Validate API call after action
+   * @param {Promise<import('@playwright/test').APIResponse>} apiPromise
+   * @param {number} expectedStatus
+   * @param {boolean} returnData
+   * @returns {Promise<Object|void>} - JSON body if returnData=true
+   */
+  async validateAPI(apiPromise, expectedStatus, returnData = false) {
+    const response = await apiPromise;
+    expect(response.status(), `❌ API ${response.url()} failed`).toBe(
+      expectedStatus,
+    );
+    console.log(`✅ API matched: ${response.url()} [${response.status()}]`);
+    if (returnData) return await response.json();
   }
 }
 
-async function inputText(page, locator, inputText) {
-  try {
-    await page.locator(locator).fill(inputText);
-  } catch (exec) {
-    CustomException("Failed to input text, " + inputText, locator, exec);
-  }
-}
-
-async function inputValueByType(page, locator, text, delay) {
-  try {
-    if (typeof delay === "undefined") {
-      await page.type(locator, text);
-    } else {
-      await page.type(locator, text, { delay: delay });
-    }
-  } catch (exec) {
-    CustomException("Failed to inputValue, " + text, locator, exec);
-  }
-}
-
-async function inputValueByClearAndType(page, locator, text, delay) {
-  let element = await page.locator(locator);
-  await element.fill("");
-  inputValueByType(page, locator, text, delay);
-}
-
-export {
-  isVisible,
-  clickElement,
-  focusOnElement,
-  getText,
-  clearAndInputText,
-  inputText,
-  inputValueByType,
-  inputValueByClearAndType,
-};
+export default new Helpers();

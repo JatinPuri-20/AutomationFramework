@@ -174,7 +174,7 @@ npm run test:report
 ### **Test Results**
 
 ```bash
-# Location: test-results/
+# Location: playwright-report/
 ├── screenshots/          # Failure screenshots
 ├── videos/              # Test execution videos
 └── traces/              # Playwright traces for debugging

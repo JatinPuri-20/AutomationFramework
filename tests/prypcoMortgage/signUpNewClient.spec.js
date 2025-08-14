@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { PageManager } from "../../pages/PageManager.js";
 import { faker } from "@faker-js/faker";
+import helpers from "../../utils/Helpers.js";
 
 test("signup new client flow", async ({ page }) => {
   const pm = new PageManager(page);
@@ -9,6 +10,15 @@ test("signup new client flow", async ({ page }) => {
   await page.getByRole("link", { name: "Sign up now" }).click();
 
   const signupPage = pm.getSignupPage();
+
+  const clientSignUp = helpers.listenAPI(
+    page,
+    "B2C_1_instamortgage_sign-up-sign-in",
+    "POST",
+  );
+
+  const userDetails = helpers.listenAPI(page, "/User/me", "GET");
+
   await signupPage.signup({
     givenName: faker.person.firstName(),
     surname: faker.person.lastName(),
@@ -17,5 +27,10 @@ test("signup new client flow", async ({ page }) => {
     newPassword: "Test@1234",
     confirmNewPassword: "Test@1234",
   });
+
+  await helpers.validateAPI(clientSignUp, 200);
+  const clientData = await helpers.validateAPI(userDetails, 200, true);
+  expect(clientData.data.userType).toBe("Customer");
+
   await expect(page).toHaveURL(/\/customer\/screening/);
 });
