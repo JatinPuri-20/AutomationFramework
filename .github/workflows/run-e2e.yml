@@ -1,4 +1,5 @@
 name: Run UI Tests from Automation Repo
+run-name: "UI Tests - ${{ github.event.client_payload.environment }} - ${{ github.event.client_payload.correlation_id }}"
 
 on:
   repository_dispatch:
@@ -20,6 +21,7 @@ jobs:
       B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
       B2B_EMAIL: ${{ vars.B2B_EMAIL }}
       B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
+
     steps:
       - name: Checkout automation repo
         uses: actions/checkout@v4
@@ -37,11 +39,12 @@ jobs:
           message: |
             ## 🧪 UI Tests Started
 
-            **Environment:** ${{ github.event.client_payload.environment }}
-            **Branch:** ${{ github.event.client_payload.branch }}
-            **Commit:** ${{ github.event.client_payload.fe_sha }}
+            **Environment:** `${{ github.event.client_payload.environment }}`
+            **Branch:** `${{ github.event.client_payload.branch }}`
+            **Commit:** `${{ github.event.client_payload.fe_sha }}`
+            **Correlation ID:** `${{ github.event.client_payload.correlation_id }}`
 
-            🚀 Starting UI tests against ${{ github.event.client_payload.environment }} environment...
+            🚀 Starting UI tests against `${{ github.event.client_payload.environment }}` environment...
 
             **Automation Run:** [View Run #${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
             **Triggered By FE Run:** [FE Workflow Run #${{ github.event.client_payload.trigger_id }}](https://github.com/${{ github.event.client_payload.fe_repo }}/actions/runs/${{ github.event.client_payload.trigger_id }})
@@ -69,8 +72,9 @@ jobs:
             ## 🧪 UI Test Results for `${{ github.event.client_payload.environment }}`
 
             **Status:** ${{ steps.ui.outputs.status == '0' && '✅ PASSED' || '❌ FAILED' }}
-            **Environment:** ${{ github.event.client_payload.environment }}
-            **Branch:** ${{ github.event.client_payload.branch }}
+            **Environment:** `${{ github.event.client_payload.environment }}`
+            **Branch:** `${{ github.event.client_payload.branch }}`
+            **Correlation ID:** `${{ github.event.client_payload.correlation_id }}`
 
             **Automation Run:** [View Run #${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
             **Triggered By FE Run:** [FE Workflow Run #${{ github.event.client_payload.trigger_id }}](https://github.com/${{ github.event.client_payload.fe_repo }}/actions/runs/${{ github.event.client_payload.trigger_id }})

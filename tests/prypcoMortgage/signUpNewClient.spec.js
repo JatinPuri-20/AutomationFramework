@@ -5,11 +5,13 @@ import helpers from "../../utils/Helpers.js";
 
 test("signup new client flow", async ({ page }) => {
   const pm = new PageManager(page);
+  const signupPage = pm.getSignupPage();
+  const loginPage = pm.getLoginPage();
+
   await page.goto(process.env.B2C_BASE_URL);
   await page.waitForLoadState("networkidle");
-  await page.getByRole("link", { name: "Sign up now" }).click();
 
-  const signupPage = pm.getSignupPage();
+  loginPage.clickSignUpNow();
 
   const clientSignUp = helpers.listenAPI(
     page,
