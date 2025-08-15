@@ -15,6 +15,10 @@ export class LoginPage {
     await this.page.waitForLoadState("networkidle");
   }
 
+  async clickSignUpNow() {
+    await this.page.getByRole("link", { name: "Sign up now" }).click();
+  }
+
   async login(email, password) {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
