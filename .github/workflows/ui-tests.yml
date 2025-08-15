@@ -1,5 +1,5 @@
 name: Run UI Tests from Automation Repo
-run-name: "UI Tests - ${{ github.event.client_payload.environment }} - Correlation:${{ github.event.client_payload.correlation_id }}"
+run-name: "UI Tests - ${{ github.event.client_payload.environment }} - correlation:${{ github.event.client_payload.correlation_id }}"
 
 on:
   repository_dispatch:
