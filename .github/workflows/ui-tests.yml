@@ -60,6 +60,12 @@ jobs:
           echo "status=$?" >> $GITHUB_OUTPUT
           set -e
 
+      - name: Check FE PR exists
+        run: |
+          gh pr view ${{ github.event.client_payload.pr_number }} --repo ${{ github.event.client_payload.fe_repo }}
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
+
       - name: Comment test results on FE PR
         if: always() && github.event.client_payload.pr_number != 0
         uses: marocchino/sticky-pull-request-comment@v2
