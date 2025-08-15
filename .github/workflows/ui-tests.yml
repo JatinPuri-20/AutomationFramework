@@ -46,7 +46,7 @@ jobs:
             🚀 Starting UI tests against `${{ github.event.client_payload.environment }}` environment...
 
             **Automation Run:** [View Run #${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
-            **Triggered By FE Run:** [FE Workflow Run #${{ github.event.client_payload.trigger_id }}](https://github.com/${{ github.event.client_payload.fe_repo }}/actions/runs/${{ github.event.client_payload.trigger_id }})
+            **Triggered By FE Run:** [FE Workflow Run #${{ github.event.client_payload.trigger_id }}](https://github.com/Prypco/${{ github.event.client_payload.fe_repo }}/actions/runs/${{ github.event.client_payload.trigger_id }})
           GITHUB_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
 
       - name: Install dependencies
@@ -59,12 +59,6 @@ jobs:
           npm run test:${{ github.event.client_payload.environment }}:ci
           echo "status=$?" >> $GITHUB_OUTPUT
           set -e
-
-      - name: Check FE PR exists
-        run: |
-          gh pr view ${{ github.event.client_payload.pr_number }} --repo ${{ github.event.client_payload.fe_repo }}
-        env:
-          GH_TOKEN: ${{ secrets.AUTOMATION_REPO_PAT }}
 
       - name: Comment test results on FE PR
         if: always() && github.event.client_payload.pr_number != 0
