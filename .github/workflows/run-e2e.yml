@@ -1,5 +1,5 @@
 name: Run UI Tests from Automation Repo
-run-name: "UI Tests - ${{ github.event.client_payload.environment }} - ${{ github.event.client_payload.correlation_id }}"
+run-name: "UI Tests - ${{ github.event.client_payload.environment }} - Correlation:${{ github.event.client_payload.correlation_id }}"
 
 on:
   repository_dispatch:
@@ -26,11 +26,10 @@ jobs:
       - name: Checkout automation repo
         uses: actions/checkout@v4
         with:
-          repository: Prypco/temp-pw-mortgage-ui-automation
-          ref: main
           token: ${{ secrets.AUTOMATION_REPO_PAT }}
 
       - name: Report test start to FE PR
+        if: ${{ github.event.client_payload.pr_number != 0 }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
@@ -62,7 +61,7 @@ jobs:
           set -e
 
       - name: Comment test results on FE PR
-        if: always()
+        if: always() && github.event.client_payload.pr_number != 0
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           repo: ${{ github.event.client_payload.fe_repo }}
