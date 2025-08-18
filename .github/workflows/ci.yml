@@ -7,19 +7,22 @@ on:
     branches: [dev, staging, main]
 
 jobs:
-  test-main:
-    name: Main Tests
+  test-dev:
+    name: DEV Tests
     runs-on: ubuntu-latest
-    environment: dev
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'main')
     container:
       image: mcr.microsoft.com/playwright:v1.54.2-noble
     env:
       ENV: dev
-      B2C_BASE_URL: ${{ vars.B2C_BASE_URL }}
-      B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
-      B2B_EMAIL: ${{ vars.B2B_EMAIL }}
-      B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
+      B2C_BASE_URL: ${{ vars.B2C_BASE_URL_DEV }}
+      B2B_BASE_URL: ${{ vars.B2B_BASE_URL_DEV }}
+      B2B_EMAIL: ${{ vars.B2B_EMAIL_DEV }}
+      B2B_PASSWORD: ${{ vars.B2B_PASSWORD_DEV }}
+      SALESFORCE_BASE_URL: ${{ vars.SALESFORCE_BASE_URL }}
+      SALESFORCE_API_VERSION: ${{ vars.SALESFORCE_API_VERSION }}
+      SALESFORCE_CLIENT_ID: ${{ vars.SALESFORCE_CLIENT_ID }}
+      SALESFORCE_CLIENT_SECRET: ${{ vars.SALESFORCE_CLIENT_SECRET }}
+      SALESFORCE_GRANT_TYPE: ${{ vars. SALESFORCE_GRANT_TYPE }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -30,11 +33,42 @@ jobs:
       - name: Run DEV UI tests
         run: npm run test:dev:ci
 
-      - name: Upload test reports
+      - name: Upload test reports (DEV)
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: main-test-reports
+          name: dev-test-reports
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  test-staging:
+    name: STAGING Tests
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.54.2-noble
+    env:
+      ENV: staging
+      B2C_BASE_URL: ${{ vars.B2C_BASE_URL_STAGING }}
+      B2B_BASE_URL: ${{ vars.B2B_BASE_URL_STAGING }}
+      B2B_EMAIL: ${{ vars.B2B_EMAIL_STAGING }}
+      B2B_PASSWORD: ${{ vars.B2B_PASSWORD_STAGING }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run STAGING UI tests
+        run: npm run test:staging:ci
+
+      - name: Upload test reports (STAGING)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-test-reports
           path: |
             playwright-report/
             test-results/

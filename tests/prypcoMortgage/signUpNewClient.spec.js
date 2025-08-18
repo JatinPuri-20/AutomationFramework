@@ -2,10 +2,9 @@ import { test, expect } from "@playwright/test";
 import { PageManager } from "../../pages/PageManager.js";
 import { faker } from "@faker-js/faker";
 import helpers from "../../utils/Helpers.js";
-import * as sf from '@kalpeshchilka/salesforce-api-wrapper/src'
+import * as sf from "@kalpeshchilka/salesforce-api-wrapper/src";
 
-test.describe('verify all signup pages flows', () => {
-
+test.describe("verify all signup pages flows", () => {
   test("verify able to signup new client and logout", async ({ page }) => {
     const newClient = {
       givenName: faker.person.firstName(),
@@ -14,7 +13,7 @@ test.describe('verify all signup pages flows', () => {
       phoneNumber: `54${faker.string.numeric(7)}`,
       newPassword: "Test@1234",
       confirmNewPassword: "Test@1234",
-    }
+    };
 
     const pm = new PageManager(page);
     const signupPage = pm.getSignupPage();
@@ -43,7 +42,9 @@ test.describe('verify all signup pages flows', () => {
     await signupPage.signOut();
   });
 
-  test("verify able to navigate login page from signup page", async ({ page }) => {
+  test("verify able to navigate login page from signup page", async ({
+    page,
+  }) => {
     const pm = new PageManager(page);
     const signupPage = pm.getSignupPage();
     const loginPage = pm.getLoginPage();
@@ -59,7 +60,11 @@ test.describe('verify all signup pages flows', () => {
     await expect(heading).toBeVisible();
 
     const sfToken = await sf.getAccessToken();
-    const leadRes = await sf.getRecord({ token: sfToken, objectType: 'Lead', recordId: '00QFV000006SAVf' });
+    const leadRes = await sf.getRecord({
+      token: sfToken,
+      objectType: "Lead",
+      recordId: "00QFV000006SAVf",
+    });
     console.log("Lead response- " + JSON.stringify(leadRes, null, 2));
   });
 });

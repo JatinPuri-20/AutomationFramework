@@ -17,8 +17,8 @@ export class SignupPage {
     this.confirmNewPassword = "#reenterPassword";
     this.createButton = 'button[id="continue"]';
     this.cancelButton = 'button[id="cancel"]';
-    this.profileDropdown = "//div[@class='layout__profile__icon']",
-    this.signOutButton = "//p[contains(text(), 'Sign out')]"
+    this.profileDropdown = "//div[@class='layout__profile__icon']";
+    this.signOutButton = "//p[contains(text(), 'Sign out')]";
   }
 
   async clickCancel() {
@@ -26,11 +26,31 @@ export class SignupPage {
   }
 
   async signup({ userDetails }) {
-    await helpers.clearAndInputText(this.page, this.givenName, userDetails.givenName);
-    await helpers.clearAndInputText(this.page, this.surname, userDetails.surname);
-    await helpers.clearAndInputText(this.page, this.emailAddress, userDetails.emailAddress);
-    await helpers.clearAndInputText(this.page, this.phoneNumber, userDetails.phoneNumber);
-    await helpers.clearAndInputText(this.page, this.newPassword, userDetails.newPassword);
+    await helpers.clearAndInputText(
+      this.page,
+      this.givenName,
+      userDetails.givenName,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      this.surname,
+      userDetails.surname,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      this.emailAddress,
+      userDetails.emailAddress,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      this.phoneNumber,
+      userDetails.phoneNumber,
+    );
+    await helpers.clearAndInputText(
+      this.page,
+      this.newPassword,
+      userDetails.newPassword,
+    );
     await helpers.clearAndInputText(
       this.page,
       this.confirmNewPassword,

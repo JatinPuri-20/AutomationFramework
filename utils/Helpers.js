@@ -4,11 +4,11 @@ class Helpers {
     if (typeof locator !== "undefined")
       throw new Error(
         "\n[Failure Message]: " +
-        failureMessage +
-        "\n[Locator]: " +
-        locator +
-        "\n[Details]: " +
-        exception,
+          failureMessage +
+          "\n[Locator]: " +
+          locator +
+          "\n[Details]: " +
+          exception,
       );
     else
       throw new Error(
