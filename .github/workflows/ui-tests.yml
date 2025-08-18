@@ -21,7 +21,11 @@ jobs:
       B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
       B2B_EMAIL: ${{ vars.B2B_EMAIL }}
       B2B_PASSWORD: ${{ vars.B2B_PASSWORD }}
-
+      SALESFORCE_BASE_URL: ${{ vars.SALESFORCE_BASE_URL }}
+      SALESFORCE_API_VERSION: ${{ vars.SALESFORCE_API_VERSION }}
+      SALESFORCE_CLIENT_ID: ${{ vars.SALESFORCE_CLIENT_ID }}
+      SALESFORCE_CLIENT_SECRET: ${{ vars.SALESFORCE_CLIENT_SECRET }}
+      SALESFORCE_GRANT_TYPE: ${{ vars.SALESFORCE_GRANT_TYPE }}
     steps:
       - name: Checkout automation repo
         uses: actions/checkout@v4
