@@ -4,14 +4,14 @@
   "main": "index.js",
   "scripts": {
     "comment_test_dev_ci": "Run all tests in CI (headless).",
-    "test:dev:ci": "ENV=dev playwright test --reporter=list,html",
-    "test:staging:ci": "ENV=staging playwright test tests/instaMortgage/",
+    "test:dev:ci": "npx cross-env ENV=dev playwright test --reporter=list,html",
+    "test:staging:ci": "npx cross-env ENV=staging playwright test tests/instaMortgage/",
     "comment_test_dev_ui": "Run tests in Playwright UI.",
-    "test:dev:ui": "ENV=dev playwright test --ui",
-    "test:staging:ui": "ENV=staging playwright test tests/instaMortgage/ --ui",
+    "test:dev:ui": "npx cross-env ENV=dev playwright test --ui",
+    "test:staging:ui": "npx cross-env ENV=staging playwright test tests/instaMortgage/ --ui",
     "comment_test_dev_headed": "Run tests in headed mode.",
-    "test:dev:headed": "ENV=dev playwright test --headed",
-    "test:staging:headed": "ENV=staging playwright test tests/instaMortgage/ --headed",
+    "test:dev:headed": "npx cross-env ENV=dev playwright test --headed",
+    "test:staging:headed": "npx cross-env ENV=staging playwright test tests/instaMortgage/ --headed",
     "test:debug": "playwright test --debug",
     "test:trace": "playwright test --trace on",
     "test:report": "playwright show-report",
@@ -25,6 +25,7 @@
     "@faker-js/faker": "^8.4.1",
     "@playwright/test": "^1.54.2",
     "@types/node": "^24.2.1",
+    "cross-env": "^10.0.0",
     "dotenv": "^17.2.1",
     "prettier": "^3.6.2"
   }
