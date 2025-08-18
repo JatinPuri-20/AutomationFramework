@@ -10,3 +10,4 @@ Thumbs.db
 /playwright/.cache/
 *.env.*
 !.env.example
+/storage/

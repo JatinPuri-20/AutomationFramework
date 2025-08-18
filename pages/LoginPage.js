@@ -27,11 +27,8 @@ export class LoginPage {
   }
 
   async logout() {
-    await this.page.locator("svg").first().click();
-    await this.page
-      .getByRole("paragraph")
-      .filter({ hasText: "Log out" })
-      .click();
+    await this.page.getByTestId("broker-dashboard-profile").click();
+    await this.page.getByTestId("broker-dashboard-menu-logout").click();
     await this.page.waitForLoadState("networkidle");
   }
 }

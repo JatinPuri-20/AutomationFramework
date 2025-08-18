@@ -15,9 +15,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : undefined,
   reporter: "html",
   use: {
-    baseURL: process.env.BASE_URL,
     trace: "retain-on-failure",
-    video: "on-first-retry",
+    video: "off",
     screenshot: "only-on-failure",
   },
 

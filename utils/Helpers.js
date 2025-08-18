@@ -4,11 +4,11 @@ class Helpers {
     if (typeof locator !== "undefined")
       throw new Error(
         "\n[Failure Message]: " +
-          failureMessage +
-          "\n[Locator]: " +
-          locator +
-          "\n[Details]: " +
-          exception,
+        failureMessage +
+        "\n[Locator]: " +
+        locator +
+        "\n[Details]: " +
+        exception,
       );
     else
       throw new Error(
@@ -79,14 +79,22 @@ class Helpers {
    * @returns {Promise<import('@playwright/test').APIResponse>} Promise that resolves with the response
    */
   listenAPI(page, urlPattern, method) {
-    return page.waitForResponse((res) => {
-      const urlMatches =
-        urlPattern instanceof RegExp
-          ? urlPattern.test(res.url())
-          : res.url().includes(urlPattern);
-      const methodMatches = res.request().method() === method.toUpperCase();
-      return urlMatches && methodMatches;
-    });
+    try {
+      return page.waitForResponse((res) => {
+        const urlMatches =
+          urlPattern instanceof RegExp
+            ? urlPattern.test(res.url())
+            : res.url().includes(urlPattern);
+        const methodMatches = res.request().method() === method.toUpperCase();
+        return urlMatches && methodMatches;
+      });
+    } catch (exec) {
+      this.CustomException(
+        "Error occurred while waiting for the API call- " + urlPattern,
+        undefined,
+        exec,
+      );
+    }
   }
 
   /**
