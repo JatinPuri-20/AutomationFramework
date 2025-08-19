@@ -11,12 +11,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: process.env.CI ? 3 : undefined,
   reporter: "html",
   use: {
     trace: "retain-on-failure",
     video: "off",
-    screenshot: "only-on-failure",
+    screenshot: "on",
   },
   globalSetup: require.resolve("./helpers/globalSetup.js"),
 
@@ -41,10 +41,11 @@ export default defineConfig({
     //   name: 'Mobile Chrome',
     //   use: { ...devices['Pixel 5'] },
     // },
-    // {
-    //   name: "Mobile Safari",
-    //   use: { ...devices["iPhone 16"] },
-    // },
+    {
+      name: "Mobile Safari",
+      use: { ...devices["iPhone 16"] },
+      testDir: './tests/prypcoMortgage'
+    },
 
     // {
     //   name: 'Microsoft Edge',
