@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
-class Helpers {
+
+class commonActions {
   CustomException(failureMessage, locator, exception) {
     if (typeof locator !== "undefined")
       throw new Error(
@@ -14,6 +15,20 @@ class Helpers {
       throw new Error(
         "\n[Failure Message]: " + failureMessage + "\n[Details]: " + exception,
       );
+  }
+
+  /**
+   * @summary The method navigates to the given url.
+   * @param {Page} page the page's object.
+   * @param {string} url the url to navigate to.
+   * @param {string} [path] the path to append to the url.
+   * @return {Promise<void>}
+   *
+   */
+  async navigateTo(page, url, path) {
+    if (typeof path === "undefined") await page.goto(url);
+    else await page.goto(url + path);
+    await page.waitForLoadState("networkidle");
   }
 
   async isVisible(page, locator) {
@@ -112,6 +127,50 @@ class Helpers {
     console.log(`✅ API matched: ${response.url()} [${response.status()}]`);
     if (returnData) return await response.json();
   }
+
+  /**
+   * Retries a given action until it successfully completes or the maximum number of retries is reached.
+   *
+   * @param {function} options.action - The action to be retried (should return a promise).
+   * @param {number} [options.maxRetries] - The maximum number of times to retry the action.
+   * @param {number} [options.interval] - The interval in milliseconds to wait between each retry attempt.
+   * @param {boolean} [options.throwError] - Whether to throw an error if max retries reached.
+   * @returns {Promise} Returns the result of the successful action.
+   */
+  async retryUntilFound({
+    action,
+    maxRetries = 3,
+    interval = 5000,
+    throwError = true,
+  }) {
+    let retries = 0;
+
+    while (retries < maxRetries) {
+      try {
+        const result = await action();
+        if (result) {
+          return result; // Return successful result
+        }
+      } catch (error) {
+        console.log(`Attempt ${retries + 1} failed:`, error.message);
+      }
+
+      retries++;
+
+      if (retries < maxRetries) {
+        console.log(`Retrying in ${interval}ms... (${retries}/${maxRetries})`);
+        await new Promise((resolve) => setTimeout(resolve, interval));
+      }
+    }
+
+    if (throwError) {
+      throw new Error(
+        `Max retries (${maxRetries}) reached. Action not successful.`,
+      );
+    }
+
+    return null;
+  }
 }
 
-export default new Helpers();
+export default new commonActions();

@@ -1,4 +1,3 @@
-// @ts-check
 import { defineConfig, devices } from "@playwright/test";
 
 const dotenv = require("dotenv");
@@ -19,6 +18,7 @@ export default defineConfig({
     video: "off",
     screenshot: "only-on-failure",
   },
+  globalSetup: require.resolve("./helpers/globalSetup.js"),
 
   projects: [
     {

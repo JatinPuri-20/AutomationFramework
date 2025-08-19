@@ -2,7 +2,7 @@
 /** @typedef {import('@playwright/test').Locator} Locator */
 
 import { expect } from "@playwright/test";
-import helpers from "../utils/Helpers.js";
+import commonActions from "../helpers/commonActions.js";
 
 export class SignupPage {
   /** @param {Page} page */
@@ -17,8 +17,6 @@ export class SignupPage {
     this.confirmNewPassword = "#reenterPassword";
     this.createButton = 'button[id="continue"]';
     this.cancelButton = 'button[id="cancel"]';
-    this.profileDropdown = "//div[@class='layout__profile__icon']";
-    this.signOutButton = "//p[contains(text(), 'Sign out')]";
   }
 
   async clickCancel() {
@@ -26,32 +24,32 @@ export class SignupPage {
   }
 
   async signup({ userDetails }) {
-    await helpers.clearAndInputText(
+    await commonActions.clearAndInputText(
       this.page,
       this.givenName,
       userDetails.givenName,
     );
-    await helpers.clearAndInputText(
+    await commonActions.clearAndInputText(
       this.page,
       this.surname,
       userDetails.surname,
     );
-    await helpers.clearAndInputText(
+    await commonActions.clearAndInputText(
       this.page,
       this.emailAddress,
       userDetails.emailAddress,
     );
-    await helpers.clearAndInputText(
+    await commonActions.clearAndInputText(
       this.page,
       this.phoneNumber,
       userDetails.phoneNumber,
     );
-    await helpers.clearAndInputText(
+    await commonActions.clearAndInputText(
       this.page,
       this.newPassword,
       userDetails.newPassword,
     );
-    await helpers.clearAndInputText(
+    await commonActions.clearAndInputText(
       this.page,
       this.confirmNewPassword,
       userDetails.confirmNewPassword,
@@ -62,13 +60,32 @@ export class SignupPage {
     await this.page.waitForLoadState("domcontentloaded");
   }
 
-  async signOut() {
-    await this.page.locator(this.profileDropdown).click();
-    await this.page.locator(this.signOutButton).click();
-    await this.page.waitForLoadState("networkidle");
-    const heading = this.page.getByRole("heading", {
-      name: "Get pre-approved in minutes!",
-    });
-    await expect(heading).toBeVisible();
+  async verifySuccessfulSignUp({ clientDetails }) {
+    const clientSignUpAPI = commonActions.listenAPI(
+      this.page,
+      "B2C_1_instamortgage_sign-up-sign-in",
+      "POST",
+    );
+    const userDetailsAPI = commonActions.listenAPI(
+      this.page,
+      "/User/me",
+      "GET",
+    );
+    await this.signup({ userDetails: clientDetails });
+
+    await commonActions.validateAPI(clientSignUpAPI, 200);
+    const clientData = await commonActions.validateAPI(
+      userDetailsAPI,
+      200,
+      true,
+    );
+    expect(clientData.data.userType).toBe("Customer");
+    expect(clientData.data.email).toBe(
+      clientDetails.emailAddress.toLowerCase(),
+    );
+    expect(clientData.data.firstName).toBe(clientDetails.givenName);
+    expect(clientData.data.lastName).toBe(clientDetails.surname);
+
+    await expect(this.page).toHaveURL(/\/customer\/screening/);
   }
 }

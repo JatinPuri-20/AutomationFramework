@@ -5,30 +5,20 @@ export class LoginPage {
   constructor(page) {
     /** @type {Page} */
     this.page = page;
-    this.emailInput = this.page.getByRole("textbox", { name: "Email Address" });
-    this.passwordInput = this.page.getByRole("textbox", { name: "Password" });
-    this.signInButton = this.page.getByRole("button", { name: "Sign in" });
-  }
-
-  async goto(url) {
-    await this.page.goto(url);
-    await this.page.waitForLoadState("networkidle");
+    this.emailInput = "#email";
+    this.passwordInput = "#password";
+    this.signInButton = "#next";
+    this.signUpNowButton = "#createAccount";
   }
 
   async clickSignUpNow() {
-    await this.page.getByRole("link", { name: "Sign up now" }).click();
+    await this.page.locator(this.signUpNowButton).click();
   }
 
   async login(email, password) {
-    await this.emailInput.fill(email);
-    await this.passwordInput.fill(password);
-    await this.signInButton.click();
-    await this.page.waitForLoadState("networkidle");
-  }
-
-  async logout() {
-    await this.page.getByTestId("broker-dashboard-profile").click();
-    await this.page.getByTestId("broker-dashboard-menu-logout").click();
+    await this.page.locator(this.emailInput).fill(email);
+    await this.page.locator(this.passwordInput).fill(password);
+    await this.page.locator(this.signInButton).click();
     await this.page.waitForLoadState("networkidle");
   }
 }
