@@ -3,7 +3,7 @@ import { PageManager } from "../../pages/PageManager.js";
 import { faker } from "@faker-js/faker";
 import commonActions from "../../helpers/commonActions.js";
 
-test.describe("verify e2e flow for creating appro case", () => {
+test.describe.serial("verify e2e flow for creating appro case", () => {
   const clientDetails = {
     givenName: faker.person.firstName(),
     surname: faker.person.lastName(),
@@ -12,7 +12,6 @@ test.describe("verify e2e flow for creating appro case", () => {
     newPassword: "Test@1234",
     confirmNewPassword: "Test@1234",
   };
-
   let page;
 
   test.beforeAll("signup new client", async ({ browser }) => {
@@ -28,11 +27,21 @@ test.describe("verify e2e flow for creating appro case", () => {
     await signupPage.verifySuccessfulSignUp({ clientDetails });
   });
 
-  test("complete customer screening", async () => {
+  test("verify complete customer screening", async () => {
     const pm = new PageManager(page);
     const customerPage = pm.getCustomerPage();
     await expect(
       page.locator("//p[contains(text(), 'Unlock your best mortgage offers')]"),
     ).toBeVisible();
+    await customerPage.fillCustomerScreening();
+  });
+
+  test("verify complete customer profiling", async () => {
+    const pm = new PageManager(page);
+    const customerPage = pm.getCustomerPage();
+    await expect(
+      page.locator("//p[contains(text(), 'Get closer to your pre-approval')]"),
+    ).toBeVisible();
+    await customerPage.fillCustomerProfiling();
   });
 });

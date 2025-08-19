@@ -66,19 +66,11 @@ export class SignupPage {
       "B2C_1_instamortgage_sign-up-sign-in",
       "POST",
     );
-    const userDetailsAPI = commonActions.listenAPI(
-      this.page,
-      "/User/me",
-      "GET",
-    );
+    const userMeAPI = commonActions.listenAPI(this.page, "/User/me", "GET");
     await this.signup({ userDetails: clientDetails });
 
     await commonActions.validateAPI(clientSignUpAPI, 200);
-    const clientData = await commonActions.validateAPI(
-      userDetailsAPI,
-      200,
-      true,
-    );
+    const clientData = await commonActions.validateAPI(userMeAPI, 200, true);
     expect(clientData.data.userType).toBe("Customer");
     expect(clientData.data.email).toBe(
       clientDetails.emailAddress.toLowerCase(),

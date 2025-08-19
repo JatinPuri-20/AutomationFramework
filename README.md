@@ -15,6 +15,7 @@
 - **🧠 Data Generation**: Faker.js integration for realistic test data
 - **⚡ Parallel Execution**: Tests run in parallel for faster execution
 - **🔍 Debug Tools**: UI mode, headed mode, and trace generation
+- **☁️ Salesforce Verification**: SOQL-based checks via helper utilities
 
 ## 📋 Prerequisites
 
@@ -142,18 +143,19 @@ temp-pw-mortgage-ui-automation/
 ├── 📁 pages/                    # Page Object Models
 │   ├── PageManager.js          # Central page object access
 │   ├── LoginPage.js            # Login page interactions
-│   └── SignupPage.js           # Signup page interactions
+│   ├── SignupPage.js           # Signup page interactions
+│   ├── CustomerPage.js         # Customer dashboard actions
+│   └── BrokerDashboardPage.js  # Broker dashboard actions
+├── 📁 helpers/                  # Reusable helpers (JS, not Playwright fixtures)
+│   ├── commonActions.js        # Common UI/API helper functions
+│   ├── salesforceUtils.js      # Salesforce polling/query helpers
+│   └── globalSetup.js          # Optional global setup hooks
 ├── 📁 tests/                    # Test specifications
 │   ├── prypcoMortgage/         # Prypco Mortgage tests
-│   │   ├── signUpNewClient.spec.js
-│   │   └── newSignUpClient.spec.js
 │   └── instaMortgage/          # Insta Mortgage tests
-│       └── brokerLogin.spec.js
-├── 📁 utils/                    # Utility functions
-│   └── helpers.js              # Common test actions
-├──  .github/workflows/        # CI/CD workflows
 ├── 📁 test-results/             # Test artifacts (screenshots, videos, traces)
-├──  playwright-report/        # HTML test reports
+├── 📁 playwright-report/        # HTML test reports
+├── 📁 .github/workflows/        # CI/CD workflows
 ├── playwright.config.js         # Playwright configuration
 ├── package.json                 # Dependencies and scripts
 └── README.md                    # This file
