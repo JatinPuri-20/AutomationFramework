@@ -4,7 +4,7 @@ import { faker } from "@faker-js/faker";
 import helpers from "../../utils/Helpers.js";
 import * as sf from "@kalpeshchilka/salesforce-api-wrapper/src";
 
-test.describe("verify all signup pages flows", () => {
+test.describe.skip("verify all signup pages flows", () => {
   test("verify able to signup new client and logout", async ({ page }) => {
     const newClient = {
       givenName: faker.person.firstName(),

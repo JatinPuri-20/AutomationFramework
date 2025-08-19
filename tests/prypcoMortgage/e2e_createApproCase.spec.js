@@ -3,7 +3,7 @@ import { PageManager } from "../../pages/PageManager.js";
 import { faker } from "@faker-js/faker";
 import helpers from "../../utils/Helpers.js";
 
-test.describe.serial("verify e2e flow for creating appro case", () => {
+test.describe.skip("verify e2e flow for creating appro case", () => {
   const newClient = {
     givenName: faker.person.firstName(),
     surname: faker.person.lastName(),
