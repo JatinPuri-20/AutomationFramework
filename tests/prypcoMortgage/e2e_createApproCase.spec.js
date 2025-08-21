@@ -4,6 +4,8 @@ import { faker } from "@faker-js/faker";
 import commonActions from "../../helpers/commonActions.js";
 
 test.describe.serial("verify e2e flow for creating appro case", () => {
+  let page;
+
   const clientDetails = {
     givenName: faker.person.firstName(),
     surname: faker.person.lastName(),
@@ -12,12 +14,27 @@ test.describe.serial("verify e2e flow for creating appro case", () => {
     newPassword: "Test@1234",
     confirmNewPassword: "Test@1234",
   };
-  let page;
+
+  const screeningDetails = {
+    residencyStatus: "uae_resident",
+    employmentType: "salaried",
+    monthlyIncome: faker.helpers.rangeToNumber({ min: 20000, max: 50000 }),
+    coApplicantStatus: "single_application",
+  };
+
+  const profilingDetails = {
+    propertyFound: true,
+    propertyValue: faker.helpers.rangeToNumber({
+      min: 1000000,
+      max: 5000000,
+    }),
+    propertyLocation: "dubai",
+    propertyType: "primary",
+  };
 
   test.beforeAll("signup new client", async ({ browser }) => {
     const context = await browser.newContext();
     page = await context.newPage();
-
     const pm = new PageManager(page);
     const loginPage = pm.getLoginPage();
     const signupPage = pm.getSignupPage();
@@ -27,21 +44,15 @@ test.describe.serial("verify e2e flow for creating appro case", () => {
     await signupPage.verifySuccessfulSignUp({ clientDetails });
   });
 
-  test("verify complete customer screening", async () => {
+  test("verify user successfully completes screening", async () => {
     const pm = new PageManager(page);
     const customerPage = pm.getCustomerPage();
-    await expect(
-      page.locator("//p[contains(text(), 'Unlock your best mortgage offers')]"),
-    ).toBeVisible();
-    await customerPage.fillCustomerScreening();
+    await customerPage.completeScreening({ screeningDetails });
   });
 
-  test("verify complete customer profiling", async () => {
+  test("verify user successfully completes profiling - step 1", async () => {
     const pm = new PageManager(page);
     const customerPage = pm.getCustomerPage();
-    await expect(
-      page.locator("//p[contains(text(), 'Get closer to your pre-approval')]"),
-    ).toBeVisible();
-    await customerPage.fillCustomerProfiling();
+    await customerPage.completeProfilingStep1({ profilingDetails });
   });
 });
