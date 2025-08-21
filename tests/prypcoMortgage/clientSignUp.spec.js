@@ -15,7 +15,11 @@ test.describe
     confirmNewPassword: "Test@1234",
   };
 
-  test("verify able to signup new client and logout", async ({ page }) => {
+  let prypcoShortId;
+
+  test("verify able to successfully signup new client and logout", async ({
+    page,
+  }) => {
     const pm = new PageManager(page);
     const signupPage = pm.getSignupPage();
     const loginPage = pm.getLoginPage();
@@ -23,7 +27,7 @@ test.describe
 
     await commonActions.navigateTo(page, process.env.B2C_BASE_URL);
     await loginPage.clickSignUpNow();
-    await signupPage.verifySuccessfulSignUp({ clientDetails });
+    prypcoShortId = await signupPage.verifySuccessfulSignUp({ clientDetails });
     await customerPage.signOut();
     const heading = page.getByRole("heading", {
       name: "Get pre-approved in minutes!",
@@ -31,9 +35,10 @@ test.describe
     await expect(heading).toBeVisible();
   });
 
-  test("verify newly created client lead in salesforce", async () => {
-    const leadDetails = await salesforceUtils.waitForLeadByEmail({
-      email: clientDetails.emailAddress,
+  test("verify lead is successfully created in salesforce", async () => {
+    const leadDetails = await salesforceUtils.waitForLeadByShortId({
+      shortId: prypcoShortId,
+      maxRetries: 5,
     });
 
     expect(leadDetails).toBeDefined();

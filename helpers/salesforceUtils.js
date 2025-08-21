@@ -3,8 +3,8 @@ import * as sf from "@kalpeshchilka/salesforce-api-wrapper/src";
 import commonActions from "./commonActions.js";
 
 class salesforceUtils {
-  async waitForLeadByEmail({
-    email,
+  async waitForLeadByShortId({
+    shortId,
     leadSource = "IM-B2C",
     token = process.env.SF_ACCESS_TOKEN,
     maxRetries,
@@ -12,7 +12,7 @@ class salesforceUtils {
   }) {
     return await commonActions.retryUntilFound({
       action: async () => {
-        const soql = `select fields(all) from Lead where Email = '${email.toLowerCase()}' and LeadSource='${leadSource}' limit 100`;
+        const soql = `select fields(all) from Lead where Prypto_Short_Id__c = '${shortId}' and LeadSource='${leadSource}' limit 100`;
         const res = await sf.runQuery({ token, soql });
         expect(res.status).toEqual(200);
         const records = res.body?.records || [];

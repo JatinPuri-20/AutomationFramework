@@ -77,7 +77,9 @@ export class SignupPage {
     );
     expect(clientData.data.firstName).toBe(clientDetails.givenName);
     expect(clientData.data.lastName).toBe(clientDetails.surname);
+    expect(clientData.data.shortId).not.toBeNull();
 
     await expect(this.page).toHaveURL(/\/customer\/screening/);
+    return clientData.data.shortId;
   }
 }
