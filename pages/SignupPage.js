@@ -63,7 +63,7 @@ export class SignupPage {
   async verifySuccessfulSignUp({ clientDetails }) {
     const clientSignUpAPI = commonActions.listenAPI(
       this.page,
-      "B2C_1_instamortgage_sign-up-sign-in",
+      "B2C_1_prypco_mortgage_sign-up-sign-in",
       "POST",
     );
     const userMeAPI = commonActions.listenAPI(this.page, "/User/me", "GET");

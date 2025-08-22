@@ -29,10 +29,7 @@ test.describe
     await loginPage.clickSignUpNow();
     prypcoShortId = await signupPage.verifySuccessfulSignUp({ clientDetails });
     await customerPage.signOut();
-    const heading = page.getByRole("heading", {
-      name: "Get pre-approved in minutes!",
-    });
-    await expect(heading).toBeVisible();
+    await loginPage.verifyLoginHeadingText();
   });
 
   test("verify lead is successfully created in salesforce", async () => {
@@ -58,9 +55,5 @@ test("verify able to navigate login page from signup page", async ({
   await commonActions.navigateTo(page, process.env.B2C_BASE_URL);
   await loginPage.clickSignUpNow();
   await signupPage.clickCancel();
-
-  const heading = page.getByRole("heading", {
-    name: "Get pre-approved in minutes!",
-  });
-  await expect(heading).toBeVisible();
+  await loginPage.verifyLoginHeadingText();
 });
