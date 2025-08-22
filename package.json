@@ -5,7 +5,7 @@
   "scripts": {
     "comment_test_ci": "Run all tests in CI (headless).",
     "test:dev:ci": "npx cross-env ENV=dev playwright test --reporter=list,html",
-    "test:staging:ci": "npx cross-env ENV=staging playwright test tests/instaMortgage/",
+    "test:staging:ci": "npx cross-env ENV=staging playwright test --reporter=list,html",
     "comment_test_ui": "Run tests in Playwright UI.",
     "test:dev:ui": "npx cross-env ENV=dev playwright test --ui",
     "test:staging:ui": "npx cross-env ENV=staging playwright test tests/instaMortgage/ --ui",
