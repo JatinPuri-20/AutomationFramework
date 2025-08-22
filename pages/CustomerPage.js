@@ -14,10 +14,10 @@ export class CustomerPage {
     this.employmentPrefix = "employmentType-option-";
     this.coApplicantPrefix = "coApplicantStatus-option-";
     this.monthlyIncomeInput = "monthlyIncomes-input";
-    this.nextBtn = "//button/span[contains(text(),'Next')]";
+    this.getStartedNextBtn = "get-started-next-btn";
+    this.profilingNextBtn = "customer-profiling-next-btn";
     this.propertyFoundBtn = "customer-profiling-radio-option-";
-    this.propertyValueInput =
-      '[data-testid="customer-profiling-input-propertyValue"] input';
+    this.propertyValueInput = "propertyValue";
     this.propertyLocation = "customer-profiling-select-purchaseArea";
     this.propertyLocationOptions = "purchaseArea-option-";
     this.propertyType = "customer-profiling-select-purchaseType";
@@ -45,7 +45,7 @@ export class CustomerPage {
     await this.page
       .getByTestId(this.coApplicantPrefix + screeningDetails.coApplicantStatus)
       .click();
-    await this.page.locator(this.nextBtn).click();
+    await this.page.getByTestId(this.getStartedNextBtn).click();
 
     await commonActions.validateAPI(userMeAPI, 200);
     await expect(this.page).toHaveURL(/\/customer\/profiling/);
@@ -53,11 +53,12 @@ export class CustomerPage {
 
   async completeProfilingStep1({ profilingDetails }) {
     const userMeAPI = commonActions.listenAPI(this.page, "/User/me", "GET");
+
     await this.page
       .getByTestId(this.propertyFoundBtn + profilingDetails.propertyFound)
       .click();
     await this.page
-      .locator(this.propertyValueInput)
+      .getByTestId(this.propertyValueInput)
       .fill(String(profilingDetails.propertyValue));
     await this.page.getByTestId(this.propertyLocation).click();
     await this.page
@@ -69,7 +70,7 @@ export class CustomerPage {
     await this.page
       .getByTestId(this.propertyTypeOptions + profilingDetails.propertyType)
       .click();
-    await this.page.locator(this.nextBtn).click();
+    await this.page.getByTestId(this.profilingNextBtn).click();
 
     await commonActions.validateAPI(userMeAPI, 200);
     await expect(this.page).toHaveURL(/\/customer\/profiling/);
