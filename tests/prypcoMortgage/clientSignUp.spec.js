@@ -32,7 +32,9 @@ test.describe
     await loginPage.verifyLoginHeadingText();
   });
 
-  test("verify lead is successfully created in salesforce", async ({ page }) => {
+  test("verify lead is successfully created in salesforce", async ({
+    page,
+  }) => {
     await page.waitForTimeout(3000);
     const leadDetails = await salesforceUtils.waitForLeadByShortId({
       shortId: prypcoShortId,
