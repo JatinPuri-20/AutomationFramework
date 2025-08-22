@@ -7,15 +7,17 @@ on:
     branches: [dev, staging, main]
 
 jobs:
-  test-main:
-    name: Main Tests
+  test:
+    name: Run UI Tests on ${{ matrix.environment }}
     runs-on: ubuntu-latest
-    environment: dev
     if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'main')
+    strategy:
+      matrix:
+        environment: [dev, staging]
     container:
       image: mcr.microsoft.com/playwright:v1.54.2-noble
     env:
-      ENV: dev
+      ENV: ${{ matrix.environment }}
       B2C_BASE_URL: ${{ vars.B2C_BASE_URL }}
       B2B_BASE_URL: ${{ vars.B2B_BASE_URL }}
       B2B_EMAIL: ${{ vars.B2B_EMAIL }}
@@ -40,14 +42,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run DEV UI tests
-        run: npm run test:dev:ci
+      - name: Run UI tests
+        run: npm run test:${{ matrix.environment }}:ci
 
       - name: Upload test reports
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: main-test-reports
+          name: ${{ matrix.environment }}-test-reports
           path: |
             playwright-report/
             test-results/
