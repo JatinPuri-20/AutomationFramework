@@ -33,7 +33,7 @@ class commonActions {
 
   async isVisible(page, locator) {
     await page.waitForSelector(locator);
-    const visible = await page.isVisible(locator);
+    const visible = await page.isVisible(locator); //q
     return expect(visible).toBe(true);
   }
 
