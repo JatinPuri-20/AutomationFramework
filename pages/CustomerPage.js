@@ -4,7 +4,7 @@
 import { expect } from "@playwright/test";
 import commonActions from "../helpers/commonActions.js";
 export class CustomerPage {
-  /** @param {Page} page */
+  /** @param {Page} page */////
   constructor(page) {
     /** @type {Page} */
     this.page = page;
